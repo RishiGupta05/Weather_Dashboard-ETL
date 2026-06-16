@@ -1,17 +1,26 @@
 import requests
 import json
+import os
 from datetime import datetime
+from dotenv import load_dotenv
 
-RAPIDAPI_KEY  = "a7276c9280mshed5f631ce8dc900p1a10c1jsne348311de412"
-RAPIDAPI_HOST = "weather-api167.p.rapidapi.com"
-CITY          = "Kanpur,IN"   # format: "City,CountryCode"
+load_dotenv()  # loads .env into os.environ
+
+RAPIDAPI_KEY  = os.getenv("RAPIDAPI_KEY")
+RAPIDAPI_HOST = os.getenv("RAPIDAPI_HOST", "weather-api167.p.rapidapi.com")
+CITY          = os.getenv("CITY", "Kanpur,IN")
 
 def extract_weather():
+    if not RAPIDAPI_KEY:
+        raise EnvironmentError(
+            "RAPIDAPI_KEY not set. Add it to your .env file."
+        )
+
     url = "https://weather-api167.p.rapidapi.com/api/weather/current"
 
     querystring = {
         "place": CITY,
-        "units": "metric",   # use metric so temp is already in °C
+        "units": "metric",   # metric = °C
         "lang":  "en",
         "mode":  "json"
     }
@@ -41,4 +50,4 @@ def extract_weather():
 
 if __name__ == "__main__":
     raw = extract_weather()
-    print(json.dumps(raw, indent=2))   # peek at raw data
+    print(json.dumps(raw, indent=2))
